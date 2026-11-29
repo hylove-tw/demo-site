@@ -461,9 +461,14 @@ export const renderPotentialReport = (result: any): React.ReactNode => {
     );
 };
 export const renderEmotionReport = (result: any): React.ReactNode => {
-    const beforeScores = result.sentimentBefore.data.map((d: any) => d.score);
-    const afterScores = result.sentimentAfter.data.map((d: any) => d.score);
-    const categories = result.sentimentBefore.data.map((_: any, i: number) => `T ${i + 1}`);
+    const beforeData = result?.sentimentBefore?.data;
+    const afterData = result?.sentimentAfter?.data;
+    if (!Array.isArray(beforeData) || !Array.isArray(afterData)) {
+        return <div className="p-4">報告資料格式不符，請重新分析</div>;
+    }
+    const beforeScores = beforeData.map((d: any) => d.score);
+    const afterScores = afterData.map((d: any) => d.score);
+    const categories = beforeData.map((_: any, i: number) => `T ${i + 1}`);
 
     const options: Highcharts.Options = {
         chart: {
@@ -536,6 +541,8 @@ export const renderEmotionReport = (result: any): React.ReactNode => {
     return (
         <div className="p-4">
             <h3 className="text-xl font-semibold mb-4">易 Motion 報告</h3>
+            <p>前測平均: {result.sentimentBefore.sentimentAvg}</p>
+            <p>後測平均: {result.sentimentAfter.sentimentAvg}</p>
             <HighchartsReact highcharts={Highcharts} options={options}/>
         </div>
     );
@@ -552,91 +559,79 @@ export interface MineralReportData {
     highGamma: string;
 }
 
-export const renderTreasureReport = (result: any): React.ReactNode => {
-    const {
-        te_scores = {},
-        te_comments = {},
-        ea0,
-        ea1,
-        me_score,
-        ea_before_timing_diagram = [],
-        ea_after_timing_diagram = []
-    } = result || {};
+type TimingDatum = { score: number };
+type TimingDiagram = { data?: TimingDatum[] } | TimingDatum[] | undefined;
 
-    return (
-        <div className="p-6 space-y-6">
-            <h2 className="text-3xl font-bold">珍寶炁報告</h2>
+const timingValues = (diagram: TimingDiagram): number[] => {
+    const data = Array.isArray(diagram) ? diagram : diagram?.data;
+    return Array.isArray(data) ? data.map(item => item.score) : [];
+};
 
-            {/* TE4 分數表格 */}
-            <div className="grid grid-cols-2 gap-4">
-                {['te1', 'te2', 'te3', 'te4'].map((k, i) => (
-                    <div key={k} className="card bg-base-100 shadow p-4">
-                        <h4 className="font-semibold">TE{i + 1} 分數</h4>
-                        <p>{te_scores?.[k] ?? '-'}</p>
-                        <p className="text-sm text-gray-500">{te_comments?.[k] ?? ''}</p>
+const EmotionTimingChart: React.FC<{ before: TimingDiagram; after: TimingDiagram }> = ({ before, after }) => {
+    const beforeScores = timingValues(before);
+    const afterScores = timingValues(after);
+    if (!beforeScores.length && !afterScores.length) return null;
+    const categories = Array.from({ length: Math.max(beforeScores.length, afterScores.length) }, (_, index) => `T${index + 1}`);
+    const options: Highcharts.Options = {
+        chart: { type: 'line' }, title: { text: '' },
+        xAxis: { categories },
+        series: [
+            { name: '前測', data: beforeScores, type: 'line' },
+            { name: '後測', data: afterScores, type: 'line' },
+        ],
+    };
+    return <div className="card p-4"><h4 className="mb-2">情緒前後測時序圖</h4><HighchartsReact highcharts={Highcharts} options={options} /></div>;
+};
+
+const teAreas = [
+    ['te1', '心靈精神'], ['te2', '博學技能'], ['te3', '人脈關係'], ['te4', '物質享受'],
+] as const;
+
+const ReportSummary: React.FC<{ result: any }> = ({ result }) => (
+    <>
+        <div className="grid grid-cols-3 gap-4">
+            <div className="card p-4">前測情緒平均 (EA0): {result?.ea0 ?? '-'}</div>
+            <div className="card p-4">後測情緒平均 (EA1): {result?.ea1 ?? '-'}</div>
+            <div className="card p-4">修行品階: {result?.me_score ?? '-'}</div>
+        </div>
+        {result?.te_comment?.ea && <div className="card p-4"><h4 className="font-semibold">生活建議</h4><p>{result.te_comment.ea}</p></div>}
+    </>
+);
+
+export const renderTreasureReport = (result: any): React.ReactNode => (
+    <div className="p-6 space-y-6">
+        <h2 className="text-3xl font-bold">珍寶炁報告</h2>
+        <div className="grid grid-cols-2 gap-4">
+            {teAreas.map(([key, name], index) => (
+                <div key={key} className="card bg-base-100 shadow p-4">
+                    <h4 className="font-semibold">TE{index + 1} {name}</h4>
+                    <p>分數：{result?.te_score?.[key] ?? '-'}</p>
+                    <p>推薦結晶體：{result?.te_comment?.[key] ?? '-'}</p>
+                </div>
+            ))}
+        </div>
+        <ReportSummary result={result} />
+        <EmotionTimingChart before={result?.ea_before_timing_diagram} after={result?.ea_after_timing_diagram} />
+    </div>
+);
+
+export const renderPerfumeReport = (result: any): React.ReactNode => (
+    <div className="p-6 space-y-6">
+        <h2 className="text-3xl font-bold">情香意報告</h2>
+        <div className="grid grid-cols-2 gap-4">
+            {teAreas.map(([key, name], index) => {
+                const recommendation = result?.te_comment?.[key];
+                return (
+                    <div key={key} className="card bg-base-100 shadow p-4">
+                        <h4 className="font-semibold">TE{index + 1} {name}</h4>
+                        <p>分數：{result?.te_score?.[key] ?? '-'}</p>
+                        <p>中調香氛：{Array.isArray(recommendation?.fragrances) ? recommendation.fragrances.join('、') : '-'}</p>
+                        <p>推薦市售香氛：{Array.isArray(recommendation?.brands) ? recommendation.brands.join('、') : '-'}</p>
                     </div>
-                ))}
-            </div>
-
-            {/* EAn 與 ME */}
-            <div className="grid grid-cols-3 gap-4">
-                <div className="card p-4">EA0: {ea0 ?? '-'}</div>
-                <div className="card p-4">EA1: {ea1 ?? '-'}</div>
-                <div className="card p-4">ME: {me_score ?? '-'}</div>
-            </div>
-
-            {/* 時序圖（用 Highcharts 當示意） */}
-            {ea_before_timing_diagram.length > 0 && (
-            <div className="card p-4">
-                <h4 className="mb-2">情緒前後測時序圖</h4>
-                <HighchartsReact
-                    highcharts={Highcharts}
-                    options={{
-                        chart: {type: 'line'},
-                        title: {text: ''},
-                        xAxis: {categories: ea_before_timing_diagram.map((_v: any, i: number) => `T${i + 1}`)},
-                        series: [
-                            {name: '前測', data: ea_before_timing_diagram, type: 'line'},
-                            {name: '後測', data: ea_after_timing_diagram, type: 'line'},
-                        ],
-                    }}
-                />
-            </div>
-            )}
-
-            {/* 固定文字 A/B */}
-            <div className="card p-4">
-                <h4 className="font-semibold">A.最佳炁場之礦物結晶體</h4>
-                <p>（見 PDF 表二：粉色藍寶石、…）</p>
-            </div>
-            <div className="card p-4">
-                <h4 className="font-semibold">B.推薦市場著名結晶體</h4>
-                <ul className="list-disc list-inside">
-                    <li>Jo Malone …</li>
-                    <li>TOM FORD …</li>
-                    {/* … */}
-                </ul>
-            </div>
+                );
+            })}
         </div>
-    );
-};
-export const renderPerfumeReport = (result: any): React.ReactNode => {
-    const {
-        fragrances = [],
-        brands = []
-    } = result || {};
-
-    return (
-        <div className="p-6 space-y-6">
-            <h2 className="text-3xl font-bold">情香意報告</h2>
-            <div className="card p-4">
-                <h4 className="font-semibold">A.最佳炁場之中調香氛</h4>
-                <p>{fragrances.length > 0 ? fragrances.join('、') : '-'}</p>
-            </div>
-            <div className="card p-4">
-                <h4 className="font-semibold">B.推薦市場著名香氛</h4>
-                <p>{brands.length > 0 ? brands.join('、') : '-'}</p>
-            </div>
-        </div>
-    );
-};
+        <ReportSummary result={result} />
+        <EmotionTimingChart before={result?.ea_before_timing_diagram} after={result?.ea_after_timing_diagram} />
+    </div>
+);

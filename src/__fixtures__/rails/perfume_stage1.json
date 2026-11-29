@@ -1,0 +1,299 @@
+{
+  "te_score": {
+    "te1": 12.77,
+    "te2": 17.72,
+    "te3": 19.67,
+    "te4": 17.12
+  },
+  "ea0": -1.042,
+  "ea1": 4.0,
+  "me_score": "三品",
+  "te_comment": {
+    "te1": {
+      "fragrances": [
+        "檀香",
+        "土耳其玫瑰",
+        "薰衣草",
+        "迷迭香",
+        "橙花",
+        "茉莉",
+        "鼠尾草",
+        "乳香",
+        "柑橘"
+      ],
+      "brands": [
+        "Jo Malone",
+        "Tom Ford 東方琥珀",
+        "愛馬仕Barénia淡香精",
+        "雅詩蘭黛檀沙玫瑰",
+        "蘭蔻唯我香水",
+        "Frederic Malle仕女肖像淡香精",
+        "Le Labo Santal33 檀香淡香精"
+      ]
+    },
+    "te2": {
+      "fragrances": [
+        "玫瑰",
+        "杏",
+        "桃",
+        "迷迭香",
+        "薄荷",
+        "檸檬",
+        "佛手柑",
+        "苦橙葉精油",
+        "澳洲或東印度檀香"
+      ],
+      "brands": [
+        "Chanel No. 5",
+        "Tom Ford 黑蘭花",
+        "Miss Dior香氛",
+        "嬌蘭晨霧玫瑰淡香水",
+        "(MALIN+GOETZ)大麻草淡香",
+        "YSL自由不羈淡香精",
+        "Acqua Di Parma藍色地中海帕納里加州桂淡香水"
+      ]
+    },
+    "te3": {
+      "fragrances": [
+        "玫瑰",
+        "茉莉花香",
+        "杏",
+        "桃",
+        "薄荷",
+        "尤加利香",
+        "芫荽籽精油",
+        "廣藿香精油"
+      ],
+      "brands": [
+        "Chanel No. 5",
+        "Tom Ford 黑蘭花",
+        "Valentino訂製羅馬女香",
+        "YSL自由不羈淡香精",
+        "Miss Dior香氛",
+        "香奈兒Chanel摩登COCO秘密時光香水",
+        "嬌蘭晨霧玫瑰淡香水",
+        "Valentino訂製羅馬女香",
+        "Jo Malone 英國梨與小蒼"
+      ]
+    },
+    "te4": {
+      "fragrances": [
+        "檸檬精油",
+        "黑雲杉精油的木質香氣",
+        "金橘精油"
+      ],
+      "brands": [
+        "Jo Malone 橙花",
+        "Yves Saint Laurent 黑鴉片",
+        "蘭蔻唯我香水",
+        "Aesop馥香水",
+        "Armani Privé東方紅木",
+        "Perfumer H 墨水淡香精",
+        "TOM FORD私人調香系列白麝香"
+      ]
+    },
+    "ea": "睡前超慢跑、「元神音」腦波心靈音樂、薰衣草香調+青玉石顆粒枕頭"
+  },
+  "ea_before_timing_diagram": {
+    "name": "前測",
+    "data": [
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      }
+    ]
+  },
+  "ea_after_timing_diagram": {
+    "name": "後測",
+    "data": [
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      }
+    ]
+  }
+}

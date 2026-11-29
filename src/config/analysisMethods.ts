@@ -12,9 +12,6 @@ interface BrainDataPayload {
 // Mindfulness 分析類型
 type MindfulnessType = 'normal' | 'movement' | 'level';
 
-// ORE 評比測試類型
-type OreTestType = 'pet' | 'beverage' | 'perfume' | 'music' | 'video';
-
 // 元神音：腦波影音編碼及播放系統
 export async function musicAnalysis(
   data: any[][],
@@ -91,57 +88,22 @@ export async function emotionManagementAnalysis(data: any[][]): Promise<any> {
   return post('/api/v1/analysis/sentiment', payload);
 }
 
-// 易 - 寵物評比測試（視覺、觸覺）
-export async function petTestAnalysis(data: any[][]): Promise<any> {
-  const payload = {
-    type: 'pet' as OreTestType,
+// 易 Motion tests compare per-stage emotion averages, using the same Rails contract as emotion management.
+async function motionTestAnalysis(data: any[][]): Promise<any> {
+  const payload: BrainDataPayload = {
     beforeBrainData: data[0],
     afterBrainData: data[1],
   };
-  return post('/api/v1/analysis/ore', payload);
+  return post('/api/v1/analysis/sentiment', payload);
 }
 
-// 易 - 品茶/品酒/品咖啡評比測試（嗅覺、味覺）
-export async function beverageTestAnalysis(data: any[][]): Promise<any> {
-  const payload = {
-    type: 'beverage' as OreTestType,
-    beforeBrainData: data[0],
-    afterBrainData: data[1],
-  };
-  return post('/api/v1/analysis/ore', payload);
-}
+export const petTestAnalysis = motionTestAnalysis;
+export const beverageTestAnalysis = motionTestAnalysis;
+export const perfumeTestAnalysis = motionTestAnalysis;
+export const musicTestAnalysis = motionTestAnalysis;
+export const videoTestAnalysis = motionTestAnalysis;
 
-// 易 - 香水評比測試（嗅覺）
-export async function perfumeTestAnalysis(data: any[][]): Promise<any> {
-  const payload = {
-    type: 'perfume' as OreTestType,
-    beforeBrainData: data[0],
-    afterBrainData: data[1],
-  };
-  return post('/api/v1/analysis/ore', payload);
-}
-
-// 易 - 音樂演奏/歌曲演唱評比測試（聽覺）
-export async function musicTestAnalysis(data: any[][]): Promise<any> {
-  const payload = {
-    type: 'music' as OreTestType,
-    beforeBrainData: data[0],
-    afterBrainData: data[1],
-  };
-  return post('/api/v1/analysis/ore', payload);
-}
-
-// 易 - 短視頻廣告評比測試（視覺、聽覺）
-export async function videoTestAnalysis(data: any[][]): Promise<any> {
-  const payload = {
-    type: 'video' as OreTestType,
-    beforeBrainData: data[0],
-    afterBrainData: data[1],
-  };
-  return post('/api/v1/analysis/ore', payload);
-}
-
-// 珍寶炁：最佳炁場之礦物結晶體測試系統（兩階段）
+// 珍寶炁：最佳炁場之礦物結晶體測試系統
 export async function treasureAnalysis(data: any[][]): Promise<any> {
   const payload1: BrainDataPayload = {
     beforeBrainData: data[0],
@@ -151,29 +113,14 @@ export async function treasureAnalysis(data: any[][]): Promise<any> {
   // Stage 1
   const stage1Data = await post('/api/v1/treasure/stage1', payload1);
 
-  // 驗證 stage1 回傳必要欄位
-  if (!stage1Data.ea0_timing_diagram || !stage1Data.ea1_timing_diagram) {
+  if (!stage1Data?.te_score || !stage1Data?.te_comment) {
     throw new ApiError('第一階段分析回傳資料不完整', undefined);
   }
-
-  // Stage 2
-  const payload2 = {
-    ea_before_timing_diagram: stage1Data.ea0_timing_diagram,
-    ea_after_timing_diagram: stage1Data.ea1_timing_diagram,
-    wear_ea: stage1Data.wear_ea,
-    pillow_ea: stage1Data.pillow_ea,
-  };
-
-  const stage2Response = await post('/api/v1/treasure/stage2', payload2);
-  const stage2Data = stage2Response.stage2 || stage2Response;
-
-  return {
-    ...stage1Data,
-    ...stage2Data,
-  };
+  // Stage 2 needs two extra measurements (wearing a crystal and using a crystal pillow); this two-file flow does not collect them.
+  return stage1Data;
 }
 
-// 情香意：最佳炁場之香氛測試系統（兩階段）
+// 情香意：最佳炁場之香氛測試系統
 export async function perfumeAnalysis(data: any[][]): Promise<any> {
   const payload1: BrainDataPayload = {
     beforeBrainData: data[0],
@@ -183,8 +130,7 @@ export async function perfumeAnalysis(data: any[][]): Promise<any> {
   // Stage 1
   const stage1Data = await post('/api/v1/perfume/stage1', payload1);
 
-  // 驗證 stage1 回傳必要欄位
-  if (!stage1Data.ea0_timing_diagram || !stage1Data.ea1_timing_diagram) {
+  if (!stage1Data?.te_score || !stage1Data?.te_comment) {
     throw new ApiError('第一階段分析回傳資料不完整', undefined);
   }
 
@@ -192,21 +138,8 @@ export async function perfumeAnalysis(data: any[][]): Promise<any> {
     throw new ApiError('第一階段分析缺少香氛資料', undefined);
   }
 
-  // Stage 2
-  const payload2 = {
-    ea_before_timing_diagram: stage1Data.ea0_timing_diagram,
-    ea_after_timing_diagram: stage1Data.ea1_timing_diagram,
-    fragrances: stage1Data.te_comment.te1.fragrances,
-    brands: stage1Data.te_comment.te1.brands,
-  };
-
-  const stage2Response = await post('/api/v1/perfume/stage2', payload2);
-  const stage2Data = stage2Response.stage2 || stage2Response;
-
-  return {
-    ...stage1Data,
-    ...stage2Data,
-  };
+  // Rails stage 2 needs a second before/after measurement set; this two-file flow does not collect it.
+  return stage1Data;
 }
 
 // 元神音創意平台：腦波影音編碼及播放系統（創意版）

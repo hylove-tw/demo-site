@@ -1,0 +1,220 @@
+{
+  "te_score": {
+    "te1": 12.77,
+    "te2": 17.72,
+    "te3": 19.67,
+    "te4": 17.12
+  },
+  "ea0": -1.042,
+  "ea1": 4.0,
+  "me_score": "三品",
+  "te_comment": {
+    "te1": "月光石、白色黃玉、白歐泊、白翡翠、白水晶、白玉髓",
+    "te2": "黃水晶、火歐泊、金/黃碧璽、榍石、鋯石、正長石",
+    "te3": "白水晶、月光石、白色黃玉、白歐泊、白翡翠、白水晶、白玉髓",
+    "te4": "佛珠鏈、白翡翠、白水晶、白玉髓",
+    "ea": "睡前超慢跑、「元神音」腦波心靈音樂、玫瑰花香調+白玉石顆粒枕頭"
+  },
+  "ea_before_timing_diagram": {
+    "name": "前測",
+    "data": [
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      }
+    ]
+  },
+  "ea_after_timing_diagram": {
+    "name": "後測",
+    "data": [
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      }
+    ]
+  }
+}
