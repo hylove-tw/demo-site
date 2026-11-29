@@ -62,6 +62,50 @@ export function midiToPitch(midi: number, fifths: number): { step: string; alter
     return { step, alter, octave };
 }
 
+const getDrumPartIds = (xmlDoc: Document): Set<string> => {
+    const drumPartIds = new Set<string>();
+    const scorePartElems = xmlDoc.getElementsByTagName('score-part');
+    for (let i = 0; i < scorePartElems.length; i++) {
+        const scorePart = scorePartElems[i];
+        const id = scorePart.getAttribute('id') || '';
+        const midiChannels = scorePart.getElementsByTagName('midi-channel');
+        if ((midiChannels.length > 0 && midiChannels[0].textContent === '10') || id.toLowerCase().includes('drum')) {
+            drumPartIds.add(id);
+        }
+    }
+    return drumPartIds;
+};
+
+const belongsToDrumPart = (element: Element, drumPartIds: Set<string>): boolean => {
+    const part = element.closest('part');
+    return !!part && drumPartIds.has(part.getAttribute('id') || '');
+};
+
+/** True when the score already carries the requested key signature. */
+export function isAlreadyInKey(xmlDoc: Document, keyCenter: string, keyType: string): boolean {
+    const target = KEY_SIGNATURE_MAP[`${keyCenter}-${keyType}`];
+    if (!target) return false;
+    const keys = xmlDoc.getElementsByTagName('key');
+    if (!keys.length) return false;
+    const drumPartIds = getDrumPartIds(xmlDoc);
+    let melodicKeyCount = 0;
+    for (let i = 0; i < keys.length; i++) {
+        if (belongsToDrumPart(keys[i], drumPartIds)) continue;
+        melodicKeyCount++;
+        const fifths = keys[i].getElementsByTagName('fifths')[0];
+        if (!fifths || Number(fifths.textContent) !== target.fifths) return false;
+    }
+    return melodicKeyCount > 0;
+}
+
+const keyAccidentals = (fifths: number): Record<string, number> => {
+    const result: Record<string, number> = {};
+    const sharps = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
+    const flats = ['B', 'E', 'A', 'D', 'G', 'C', 'F'];
+    (fifths > 0 ? sharps.slice(0, fifths) : flats.slice(0, -fifths)).forEach(step => { result[step] = fifths > 0 ? 1 : -1; });
+    return result;
+};
+
 /**
  * 對 MusicXML DOM 執行轉調
  * - 更新 <key> 元素的 fifths 和 mode
@@ -77,6 +121,24 @@ export function transposeMusicXML(
     const semitoneOffset = KEY_SEMITONE_OFFSET[keyLookup];
 
     if (!keySig || semitoneOffset === undefined) return;
+
+    if (isAlreadyInKey(xmlDoc, keyCenter, keyType)) {
+        // Normalize mode only; pitch values already reflect the target key.
+        const existingKeys = xmlDoc.getElementsByTagName('key');
+        for (let i = 0; i < existingKeys.length; i++) {
+            let mode = existingKeys[i].getElementsByTagName('mode')[0];
+            if (!mode) { mode = xmlDoc.createElement('mode'); existingKeys[i].appendChild(mode); }
+            mode.textContent = keySig.mode;
+        }
+        return;
+    }
+
+    // Only a clear C major/A minor source is safe to transpose. Unknown source
+    // key signatures are left intact to avoid applying an arbitrary interval.
+    const sourceKeys = xmlDoc.getElementsByTagName('key');
+    const drumPartIds = getDrumPartIds(xmlDoc);
+    const melodicSourceKeys = Array.from(sourceKeys).filter(key => !belongsToDrumPart(key, drumPartIds));
+    if (!melodicSourceKeys.length || melodicSourceKeys.some(k => Number(k.getElementsByTagName('fifths')[0]?.textContent) !== 0)) return;
 
     // 更新調號 (<key> 元素)
     const keyElems = xmlDoc.getElementsByTagName('key');
@@ -100,21 +162,6 @@ export function transposeMusicXML(
     // 轉調所有音符（僅在 offset != 0 時）
     if (semitoneOffset !== 0) {
         // 收集 drum part 的 ID，用於跳過打擊樂聲部
-        const drumPartIds = new Set<string>();
-        const scorePartElems = xmlDoc.getElementsByTagName('score-part');
-        for (let i = 0; i < scorePartElems.length; i++) {
-            const sp = scorePartElems[i];
-            const midiChannels = sp.getElementsByTagName('midi-channel');
-            if (midiChannels.length > 0 && midiChannels[0].textContent === '10') {
-                const id = sp.getAttribute('id');
-                if (id) drumPartIds.add(id);
-            }
-            const id = sp.getAttribute('id') || '';
-            if (id.toLowerCase().includes('drum')) {
-                drumPartIds.add(id);
-            }
-        }
-
         const parts = xmlDoc.getElementsByTagName('part');
         for (let p = 0; p < parts.length; p++) {
             const part = parts[p];
@@ -122,34 +169,56 @@ export function transposeMusicXML(
 
             if (drumPartIds.has(partId)) continue;
 
-            const pitchElems = part.getElementsByTagName('pitch');
-            for (let n = 0; n < pitchElems.length; n++) {
-                const pitchElem = pitchElems[n];
-                const stepElem = pitchElem.getElementsByTagName('step')[0];
-                const octaveElem = pitchElem.getElementsByTagName('octave')[0];
-                if (!stepElem || !octaveElem) continue;
+            const measureElems = part.getElementsByTagName('measure');
+            for (let m = 0; m < measureElems.length; m++) {
+                const measure = measureElems[m];
+                const accidentalState: Record<string, number> = {};
+                const pitches = measure.getElementsByTagName('pitch');
+                for (let n = 0; n < pitches.length; n++) {
+                    const pitchElem = pitches[n];
+                    const stepElem = pitchElem.getElementsByTagName('step')[0];
+                    const octaveElem = pitchElem.getElementsByTagName('octave')[0];
+                    if (!stepElem || !octaveElem) continue;
 
-                const step = stepElem.textContent || 'C';
-                const alterElem = pitchElem.getElementsByTagName('alter')[0];
-                const alter = alterElem ? parseFloat(alterElem.textContent || '0') : 0;
-                const octave = parseInt(octaveElem.textContent || '4');
+                    const step = stepElem.textContent || 'C';
+                    const alterElem = pitchElem.getElementsByTagName('alter')[0];
+                    const alter = alterElem ? parseFloat(alterElem.textContent || '0') : 0;
+                    const octave = parseInt(octaveElem.textContent || '4');
 
-                const midi = pitchToMidi(step, alter, octave);
-                const transposed = midiToPitch(midi + semitoneOffset, keySig.fifths);
+                    const midi = pitchToMidi(step, alter, octave);
+                    const transposed = midiToPitch(midi + semitoneOffset, keySig.fifths);
+                    const staff = pitchElem.parentElement?.getElementsByTagName('staff')[0]?.textContent || '1';
+                    const stateKey = `${staff}:${transposed.octave}:${transposed.step}`;
+                    const implied = accidentalState[stateKey] ?? keyAccidentals(keySig.fifths)[transposed.step] ?? 0;
+                    const note = pitchElem.parentElement;
+                    const tieStop = !!note?.querySelector('tie[type="stop"], tied[type="stop"]');
 
-                stepElem.textContent = transposed.step;
-                octaveElem.textContent = transposed.octave.toString();
+                    stepElem.textContent = transposed.step;
+                    octaveElem.textContent = transposed.octave.toString();
 
-                if (transposed.alter !== 0) {
-                    if (!alterElem) {
-                        const newAlter = xmlDoc.createElement('alter');
-                        newAlter.textContent = transposed.alter.toString();
-                        pitchElem.insertBefore(newAlter, octaveElem);
-                    } else {
-                        alterElem.textContent = transposed.alter.toString();
+                    if (transposed.alter !== 0) {
+                        if (!alterElem) {
+                            const newAlter = xmlDoc.createElement('alter');
+                            newAlter.textContent = transposed.alter.toString();
+                            pitchElem.insertBefore(newAlter, octaveElem);
+                        } else {
+                            alterElem.textContent = transposed.alter.toString();
+                        }
+                    } else if (alterElem) {
+                        pitchElem.removeChild(alterElem);
                     }
-                } else if (alterElem) {
-                    pitchElem.removeChild(alterElem);
+                    if (note) {
+                        const oldAccidental = note.getElementsByTagName('accidental')[0];
+                        if (oldAccidental) note.removeChild(oldAccidental);
+                        if (transposed.alter !== implied && !tieStop) {
+                            const accidental = xmlDoc.createElement('accidental');
+                            accidental.textContent = transposed.alter === 0 ? 'natural' : transposed.alter > 0 ? 'sharp' : 'flat';
+                            const followingElements = ['time-modification', 'stem', 'notehead', 'staff', 'beam', 'notations', 'lyric'];
+                            const insertionPoint = Array.from(note.children).find(child => followingElements.includes(child.tagName));
+                            note.insertBefore(accidental, insertionPoint || null);
+                        }
+                    }
+                    accidentalState[stateKey] = transposed.alter;
                 }
             }
         }
