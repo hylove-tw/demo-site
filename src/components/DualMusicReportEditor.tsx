@@ -14,7 +14,7 @@ import MidiDownloadButton from './MidiDownloadButton';
 import { useCompositionUiMode } from '../hooks/useCompositionUiMode';
 import CompositionUiModeToggle from './CompositionUiModeToggle';
 import { downloadXml as triggerXmlDownload } from '../utils/downloadXml';
-import { resolveDualPartAssignments } from '../utils/dualPartMapping';
+import { prefixDualPartName, resolveDualPartAssignments } from '../utils/dualPartMapping';
 
 // 可選樂器列表與 MIDI program number 對照 (General MIDI)
 const INSTRUMENTS = [
@@ -291,10 +291,13 @@ function applyParamsToMusicXML(musicXML: string, params: DualMusicReportParams):
             if (midiPrograms.length > 0) {
                 midiPrograms[0].textContent = getInstrumentMidiProgram(instrument).toString();
             }
-            // 更新樂器名稱（第一行顯示）
+            // 更新樂器名稱（第一行顯示）。人稱前綴只加在 part-name，不改 part id。
             const partNames = scorePart.getElementsByTagName('part-name');
             if (partNames.length > 0) {
-                partNames[0].textContent = getInstrumentLabel(instrument);
+                partNames[0].textContent = prefixDualPartName(
+                    scorePart.getAttribute('id'),
+                    getInstrumentLabel(instrument),
+                );
             }
             // 更新樂器縮寫（後續行顯示）
             const partAbbrevs = scorePart.getElementsByTagName('part-abbreviation');
@@ -715,7 +718,7 @@ const DualMusicReportEditor: React.FC<DualMusicReportEditorProps> = ({
                             <div>
                                 <span className="font-medium text-secondary">第二演奏者：</span>
                                 <span className="ml-2">
-                                    {getInstrumentLabel(appliedParams.second_p1 || 'violin')} / {getInstrumentLabel(appliedParams.second_p2 || 'guitar')} / {getInstrumentLabel(appliedParams.second_p3 || 'bass')}
+                                    {getInstrumentLabel(appliedParams.second_p1 || 'violin')}
                                 </span>
                             </div>
                         </div>
@@ -930,7 +933,7 @@ const DualMusicReportEditor: React.FC<DualMusicReportEditorProps> = ({
                             first_p1:  `第一・${getInstrumentLabel(appliedParams.first_p1  ?? 'flute')}`,
                             first_p2:  `第一・${getInstrumentLabel(appliedParams.first_p2  ?? 'piano')}`,
                             first_p3:  `第一・${getInstrumentLabel(appliedParams.first_p3  ?? 'cello')}`,
-                            second_p1: `第二・${getInstrumentLabel(appliedParams.second_p1 ?? 'violin')}`,
+                            second_p1: `第二人（協奏）・${getInstrumentLabel(appliedParams.second_p1 ?? 'violin')}`,
                             second_p2: `第二・${getInstrumentLabel(appliedParams.second_p2 ?? 'guitar')}`,
                             second_p3: `第二・${getInstrumentLabel(appliedParams.second_p3 ?? 'bass')}`,
                         }}

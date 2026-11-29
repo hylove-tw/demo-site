@@ -1,4 +1,4 @@
-import { resolveDualPartAssignments } from '../dualPartMapping';
+import { dualPlayerLabelForPartId, prefixDualPartName, resolveDualPartAssignments } from '../dualPartMapping';
 
 describe('resolveDualPartAssignments', () => {
     it('maps the expected four ids in their normal order', () => {
@@ -61,3 +61,24 @@ describe('resolveDualPartAssignments', () => {
     });
 });
 
+
+describe('prefixDualPartName', () => {
+    it('prefixes known Rails and accompaniment ids and leaves unknown ids (e.g. drums) unchanged', () => {
+        expect(prefixDualPartName('P1', '長笛')).toBe('第一人 長笛');
+        expect(prefixDualPartName('P2', '小提琴')).toBe('第一人 小提琴');
+        expect(prefixDualPartName('P3', '貝斯')).toBe('第一人 貝斯');
+        expect(prefixDualPartName('P2_player', '長笛')).toBe('第二人 長笛');
+        expect(prefixDualPartName('accomp_mid', '鋼琴')).toBe('第一人 鋼琴');
+        expect(prefixDualPartName('accomp_low', '大提琴')).toBe('第一人 大提琴');
+        expect(prefixDualPartName('P4', 'Drum')).toBe('Drum');
+        expect(prefixDualPartName('drums', '鼓')).toBe('鼓');
+    });
+
+    it('is idempotent and does not invent a label when the id is missing', () => {
+        expect(prefixDualPartName('P1', '第一人 長笛')).toBe('第一人 長笛');
+        expect(prefixDualPartName('P2_player', '第二人 長笛')).toBe('第二人 長笛');
+        expect(prefixDualPartName(null, '長笛')).toBe('長笛');
+        expect(dualPlayerLabelForPartId('P2_player')).toBe('第二人');
+        expect(dualPlayerLabelForPartId('unknown')).toBeNull();
+    });
+});

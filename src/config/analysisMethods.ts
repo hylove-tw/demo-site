@@ -193,17 +193,17 @@ export async function dualMusicAnalysisCreative(
     natureSound: customParams?.natureSound || '',
     first_player: {
       instrument: {
-        p1: customParams?.first_p1 || 'piano',
-        p2: customParams?.first_p2 || 'piano',
-        p3: customParams?.first_p3 || 'piano',
+        p1: instrumentZh(customParams?.first_p1 || 'piano'),
+        p2: instrumentZh(customParams?.first_p2 || 'piano'),
+        p3: instrumentZh(customParams?.first_p3 || 'piano'),
       },
       ...data[0],
     },
     second_player: {
       instrument: {
-        p1: customParams?.second_p1 || 'piano',
-        p2: customParams?.second_p2 || 'piano',
-        p3: customParams?.second_p3 || 'piano',
+        p1: instrumentZh(customParams?.second_p1 || 'piano'),
+        p2: instrumentZh(customParams?.second_p2 || 'piano'),
+        p3: instrumentZh(customParams?.second_p3 || 'piano'),
       },
       ...data[1],
     },
@@ -223,17 +223,17 @@ export async function dualMusicAnalysis(
     time_signature: customParams?.time_signature || '4/4',
     first_player: {
       instrument: {
-        p1: customParams?.first_p1 || 'piano',
-        p2: customParams?.first_p2 || 'piano',
-        p3: customParams?.first_p3 || 'piano',
+        p1: instrumentZh(customParams?.first_p1 || 'piano'),
+        p2: instrumentZh(customParams?.first_p2 || 'piano'),
+        p3: instrumentZh(customParams?.first_p3 || 'piano'),
       },
       ...data[0],
     },
     second_player: {
       instrument: {
-        p1: customParams?.second_p1 || 'piano',
-        p2: customParams?.second_p2 || 'piano',
-        p3: customParams?.second_p3 || 'piano',
+        p1: instrumentZh(customParams?.second_p1 || 'piano'),
+        p2: instrumentZh(customParams?.second_p2 || 'piano'),
+        p3: instrumentZh(customParams?.second_p3 || 'piano'),
       },
       ...data[1],
     },

@@ -452,12 +452,12 @@ export const TUTORIAL_SECTIONS: TutorialSection[] = [
     content: (
       <div className="space-y-4">
         <div className="badge badge-primary">主要功能</div>
-        <p className="text-lg font-medium">雙人腦波六聲部合奏音樂</p>
-        <p>將兩人的腦波資料合成為六聲部的合奏音樂，呈現兩人腦波的和諧互動。</p>
+        <p className="text-lg font-medium">雙人腦波合奏音樂</p>
+        <p>將兩人的腦波資料合成為合奏音樂：主奏者高／中／低三聲部＋協奏者一聲部，樂譜另有鼓，呈現兩人腦波的和諧互動。</p>
 
         <h4 className="font-medium mt-4">功能特色</h4>
         <ul className="list-disc list-inside space-y-1 text-sm">
-          <li>六聲部合奏：每人三個聲部</li>
+          <li>主奏者高／中／低三聲部＋協奏者一聲部，樂譜另有鼓</li>
           <li>可分別設定兩人的樂器音色</li>
           <li>可分別調整音量平衡</li>
           <li>適合情侶、親子、朋友的腦波配對分析</li>

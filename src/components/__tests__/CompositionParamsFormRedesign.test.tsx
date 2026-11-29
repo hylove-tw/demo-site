@@ -129,14 +129,16 @@ describe('BPM stepper', () => {
 });
 
 describe('dual-mode instruments', () => {
-    it('splits the six parts into 第一人 / 第二人 tabs without remounting the hidden list', () => {
+    it('splits first-player parts and the accompanist into 第一人 / 第二人 tabs without remounting the hidden list', () => {
         render(<Harness initial={{ playerMode: 'dual' }} dual />);
         // The inactive list is mounted but hidden (so it is out of the a11y tree).
-        const second = screen.getByRole('combobox', { name: '第二人 高音部', hidden: true });
-        expect(screen.queryByRole('combobox', { name: '第二人 高音部' })).not.toBeInTheDocument();
+        const second = screen.getByRole('combobox', { name: '第二人（協奏）聲部', hidden: true });
+        expect(screen.queryByRole('combobox', { name: '第二人（協奏）聲部' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('combobox', { name: '第二人 中音部', hidden: true })).not.toBeInTheDocument();
+        expect(screen.queryByRole('combobox', { name: '第二人 低音部', hidden: true })).not.toBeInTheDocument();
         expect(second.closest('[role=tabpanel]')).toHaveAttribute('hidden');
         fireEvent.click(screen.getByRole('tab', { name: '第二人' }));
-        expect(screen.getByRole('combobox', { name: '第二人 高音部' })).toBe(second);
+        expect(screen.getByRole('combobox', { name: '第二人（協奏）聲部' })).toBe(second);
         expect(second.closest('[role=tabpanel]')).not.toHaveAttribute('hidden');
         fireEvent.change(second, { target: { value: 'guitar' } });
         expect(latest.second_p1).toBe('guitar');
