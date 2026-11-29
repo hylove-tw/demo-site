@@ -38,6 +38,12 @@ const RAILS_BB_MUSICXML = `<?xml version="1.0"?><score-partwise><movement-title>
 const SERVER_BB_MUSICXML = RAILS_BB_MUSICXML
     .replace('<step>D</step><alter>1</alter>', '<step>E</step><alter>-1</alter>')
     .replace('<accidental>sharp</accidental>', '<accidental>flat</accidental>');
+const DUAL_FOUR_PART_MUSICXML = `<?xml version="1.0"?><score-partwise><movement-title>Old</movement-title><part-list>
+<score-part id="P1"><part-name>Old 1</part-name><midi-instrument id="P1-I1"><midi-program>1</midi-program></midi-instrument></score-part>
+<score-part id="P2"><part-name>Old 2</part-name><midi-instrument id="P2-I1"><midi-program>1</midi-program></midi-instrument></score-part>
+<score-part id="P2_player"><part-name>Old 3</part-name><midi-instrument id="P2P-I1"><midi-program>1</midi-program></midi-instrument></score-part>
+<score-part id="P3"><part-name>Old 4</part-name><midi-instrument id="P3-I1"><midi-program>1</midi-program></midi-instrument></score-part>
+</part-list></score-partwise>`;
 
 function readBlob(blob: Blob): Promise<string> {
     return new Promise((resolve, reject) => {
@@ -102,6 +108,7 @@ describe('music result MIDI download', () => {
 
         const midi = await screen.findByRole('button', { name: '下載 MIDI' }, { timeout: 3000 });
         const mp3 = screen.getByRole('link', { name: '音樂下載' });
+        // eslint-disable-next-line testing-library/no-node-access
         expect(midi.parentElement?.parentElement).toBe(mp3.parentElement);
         expect(screen.getAllByRole('button', { name: '下載 MIDI' })).toHaveLength(1);
         expect(mp3).toHaveAttribute('href', '/api/music-gen/api/v1/download/task-midi');
@@ -253,5 +260,40 @@ describe('music result MIDI download', () => {
         expect(xml).toContain('<step>E</step><alter>-1</alter>');
         expect(xml).toContain('<movement-title>Dual Bb report</movement-title>');
         expect(mockFetchRenderedScore).toHaveBeenCalledWith('task-midi');
+    });
+
+    it('assigns dual four-part score instruments and volumes by score-part id', async () => {
+        const createObjectURL = jest.fn().mockReturnValue('blob:download');
+        Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: createObjectURL });
+        Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: jest.fn() });
+        jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+
+        render(
+            <DualMusicReportEditor
+                musicXML={DUAL_FOUR_PART_MUSICXML}
+                initialParams={{
+                    first_p1: 'flute', first_p2: 'violin', first_p3: 'bass', second_p1: 'flute',
+                    first_volume: 25, second_volume: 90,
+                }}
+            />
+        );
+
+        await screen.findByRole('button', { name: 'XML' }, { timeout: 3000 });
+        fireEvent.click(screen.getByRole('button', { name: 'XML' }));
+        await waitFor(() => expect(createObjectURL).toHaveBeenCalled());
+        const xml = await readBlob(createObjectURL.mock.calls[0][0] as Blob);
+        const doc = new DOMParser().parseFromString(xml, 'text/xml');
+        // This is parsed XML, not the rendered Testing Library DOM.
+        /* eslint-disable testing-library/no-node-access */
+        const playerTwoHigh = doc.querySelector('score-part[id="P2_player"]');
+        const sharedBass = doc.querySelector('score-part[id="P3"]');
+
+        expect(playerTwoHigh?.querySelector('part-name')?.textContent).toBe('長笛');
+        expect(playerTwoHigh?.querySelector('midi-program')?.textContent).toBe('74');
+        expect(playerTwoHigh?.querySelector('volume')?.textContent).toBe('114');
+        expect(sharedBass?.querySelector('part-name')?.textContent).toBe('貝斯');
+        expect(sharedBass?.querySelector('midi-program')?.textContent).toBe('33');
+        expect(sharedBass?.querySelector('volume')?.textContent).toBe('32');
+        /* eslint-enable testing-library/no-node-access */
     });
 });

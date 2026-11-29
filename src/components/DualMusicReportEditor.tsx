@@ -14,6 +14,7 @@ import MidiDownloadButton from './MidiDownloadButton';
 import { useCompositionUiMode } from '../hooks/useCompositionUiMode';
 import CompositionUiModeToggle from './CompositionUiModeToggle';
 import { downloadXml as triggerXmlDownload } from '../utils/downloadXml';
+import { resolveDualPartAssignments } from '../utils/dualPartMapping';
 
 // 可選樂器列表與 MIDI program number 對照 (General MIDI)
 const INSTRUMENTS = [
@@ -271,20 +272,18 @@ function applyParamsToMusicXML(musicXML: string, params: DualMusicReportParams):
     // 畫面與音檔對不起來（音檔那端會忽略前端送的 time_signature）。
 
     // 更新樂器 MIDI program (影響播放音色) 和音量
-    // 雙人音樂有 6 個聲部：第一人 P1, P2, P3，第二人 P1, P2, P3
-    const instrumentParams = [
-        params.first_p1, params.first_p2, params.first_p3,
-        params.second_p1, params.second_p2, params.second_p3
-    ];
-    // 前三個聲部使用第一演奏者音量，後三個使用第二演奏者音量
     const firstVolume = params.first_volume ?? 80;
     const secondVolume = params.second_volume ?? 80;
-    const volumeParams = [firstVolume, firstVolume, firstVolume, secondVolume, secondVolume, secondVolume];
     const scoreParts = xmlDoc.getElementsByTagName('score-part');
+    const assignments = resolveDualPartAssignments(
+        Array.from(scoreParts, scorePart => scorePart.getAttribute('id') || '')
+    );
 
-    for (let i = 0; i < scoreParts.length && i < instrumentParams.length; i++) {
-        const instrument = instrumentParams[i];
-        const volume = volumeParams[i];
+    for (let i = 0; i < scoreParts.length; i++) {
+        const assignment = assignments[i];
+        if (!assignment) continue;
+        const instrument = params[assignment.instrumentKey];
+        const volume = assignment.volumeKey === 'first_volume' ? firstVolume : secondVolume;
         const scorePart = scoreParts[i];
 
         if (instrument) {
