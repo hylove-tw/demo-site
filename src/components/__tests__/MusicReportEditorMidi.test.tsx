@@ -34,6 +34,19 @@ jest.mock('../../services/musicGenService', () => ({
 }));
 
 const MINIMAL_MUSICXML = '<?xml version="1.0"?><score-partwise></score-partwise>';
+const RAILS_BB_MUSICXML = `<?xml version="1.0"?><score-partwise><movement-title>Old</movement-title><part-list><score-part id="P1"><part-name>Piano</part-name><score-instrument id="P1-I1"><instrument-name>Piano</instrument-name></score-instrument><midi-instrument id="P1-I1"><midi-channel>1</midi-channel><midi-program>1</midi-program></midi-instrument></score-part></part-list><part id="P1"><measure number="1"><attributes><key><fifths>-2</fifths></key><divisions>1</divisions></attributes><note><pitch><step>D</step><alter>1</alter><octave>5</octave></pitch><duration>1</duration><type>quarter</type><accidental>sharp</accidental></note></measure></part></score-partwise>`;
+const SERVER_BB_MUSICXML = RAILS_BB_MUSICXML
+    .replace('<step>D</step><alter>1</alter>', '<step>E</step><alter>-1</alter>')
+    .replace('<accidental>sharp</accidental>', '<accidental>flat</accidental>');
+
+function readBlob(blob: Blob): Promise<string> {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = reject;
+        reader.readAsText(blob);
+    });
+}
 
 function completeWith(midiUrl: string | undefined) {
     return async (_payload: unknown, onStatusChange: (state: Record<string, unknown>) => void) => {
@@ -47,6 +60,12 @@ function completeWith(midiUrl: string | undefined) {
 }
 
 describe('music result MIDI download', () => {
+    afterEach(() => {
+        (HTMLAnchorElement.prototype.click as jest.Mock & { mockRestore?: () => void }).mockRestore?.();
+        delete (URL as any).createObjectURL;
+        delete (URL as any).revokeObjectURL;
+    });
+
     beforeEach(() => {
         localStorage.clear();
         mockExportMp3.mockReset();
@@ -166,5 +185,73 @@ describe('music result MIDI download', () => {
         await screen.findByText('重新生成', {}, { timeout: 3000 });
         expect(screen.queryByRole('button', { name: '下載 MIDI' })).not.toBeInTheDocument();
         expect(screen.getByRole('link', { name: '音樂下載' })).toBeInTheDocument();
+    });
+
+    it('downloads the normalized server score with the edited title when a task id exists', async () => {
+        mockExportMp3.mockImplementation(completeWith(undefined));
+        mockFetchRenderedScore.mockResolvedValue(SERVER_BB_MUSICXML);
+        const createObjectURL = jest.fn().mockReturnValue('blob:download');
+        Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: createObjectURL });
+        Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: jest.fn() });
+        const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+
+        render(
+            <MusicReportEditor
+                musicXML={RAILS_BB_MUSICXML}
+                initialParams={{ title: 'Bb report' }}
+                brainData={{ before: {}, after: {} }}
+            />
+        );
+
+        await screen.findByText('重新生成', {}, { timeout: 3000 });
+        fireEvent.click(screen.getByRole('button', { name: 'XML' }));
+        await waitFor(() => expect(createObjectURL).toHaveBeenCalled());
+        const blob = createObjectURL.mock.calls[0][0] as Blob;
+        const xml = await readBlob(blob);
+        expect(xml).toContain('<step>E</step><alter>-1</alter>');
+        expect(xml).toContain('<movement-title>Bb report</movement-title>');
+        expect(click).toHaveBeenCalled();
+        expect(mockFetchRenderedScore).toHaveBeenCalledWith('task-midi');
+    });
+
+    it('downloads processedXML unchanged when no task id exists', async () => {
+        const createObjectURL = jest.fn().mockReturnValue('blob:download');
+        Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: createObjectURL });
+        Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: jest.fn() });
+        jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+        render(<MusicReportEditor musicXML={RAILS_BB_MUSICXML} initialParams={{ title: 'Local report' }} />);
+
+        await screen.findByRole('button', { name: 'XML' }, { timeout: 3000 });
+        fireEvent.click(screen.getByRole('button', { name: 'XML' }));
+        await waitFor(() => expect(createObjectURL).toHaveBeenCalled());
+        const xml = await readBlob(createObjectURL.mock.calls[0][0] as Blob);
+        expect(xml).toContain('<step>D</step><alter>1</alter>');
+        expect(xml).toContain('<movement-title>Local report</movement-title>');
+        expect(mockFetchRenderedScore).not.toHaveBeenCalled();
+    });
+
+    it('uses the normalized score in the dual report editor', async () => {
+        mockExportDualMp3.mockImplementation(completeWith(undefined));
+        mockFetchRenderedScore.mockResolvedValue(SERVER_BB_MUSICXML);
+        const createObjectURL = jest.fn().mockReturnValue('blob:download');
+        Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: createObjectURL });
+        Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: jest.fn() });
+        jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+
+        render(
+            <DualMusicReportEditor
+                musicXML={RAILS_BB_MUSICXML}
+                initialParams={{ title: 'Dual Bb report' }}
+                brainData={{ first: {}, second: {} }}
+            />
+        );
+
+        await screen.findByText('重新生成', {}, { timeout: 3000 });
+        fireEvent.click(screen.getByRole('button', { name: 'XML' }));
+        await waitFor(() => expect(createObjectURL).toHaveBeenCalled());
+        const xml = await readBlob(createObjectURL.mock.calls[0][0] as Blob);
+        expect(xml).toContain('<step>E</step><alter>-1</alter>');
+        expect(xml).toContain('<movement-title>Dual Bb report</movement-title>');
+        expect(mockFetchRenderedScore).toHaveBeenCalledWith('task-midi');
     });
 });

@@ -13,6 +13,7 @@ import { CompositionParamsForm, DUAL_INSTRUMENT_FIELDS } from './CompositionPara
 import MidiDownloadButton from './MidiDownloadButton';
 import { useCompositionUiMode } from '../hooks/useCompositionUiMode';
 import CompositionUiModeToggle from './CompositionUiModeToggle';
+import { downloadXml as triggerXmlDownload } from '../utils/downloadXml';
 
 // 可選樂器列表與 MIDI program number 對照 (General MIDI)
 const INSTRUMENTS = [
@@ -452,16 +453,21 @@ const DualMusicReportEditor: React.FC<DualMusicReportEditorProps> = ({
 
 
     // 工具列：下載 MusicXML
-    const downloadXml = useCallback(() => {
-        const blob = new Blob([processedXML], { type: 'application/xml' });
-        const url  = URL.createObjectURL(blob);
-        const a    = document.createElement('a');
-        a.href     = url;
-        a.download = `${appliedParams.title || 'music'}.xml`;
-        a.click();
-        URL.revokeObjectURL(url);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [processedXML, appliedParams.title]);
+    const xmlDownloadInProgressRef = useRef(false);
+    const downloadXml = useCallback(async () => {
+        if (xmlDownloadInProgressRef.current) return;
+        xmlDownloadInProgressRef.current = true;
+        try {
+            await triggerXmlDownload({
+                taskId: exportState.taskId,
+                fallbackXml: processedXML,
+                applyParams: xml => applyParamsToMusicXML(xml, appliedParams),
+                fileName: `${appliedParams.title || 'music'}.xml`,
+            });
+        } finally {
+            xmlDownloadInProgressRef.current = false;
+        }
+    }, [processedXML, appliedParams, exportState.taskId]);
 
     useEffect(() => {
         scoreAbortRef.current?.abort();
