@@ -10,6 +10,8 @@ import {
 } from '../hooks/useAnalysisManager';
 import { Status } from './AnalysisPage';
 import FileGroupSelector from '../components/FileGroupSelector';
+import { useCompositionUiMode } from '../hooks/useCompositionUiMode';
+import CompositionUiModeToggle from '../components/CompositionUiModeToggle';
 
 const AnalysisDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -25,6 +27,7 @@ const AnalysisDetailPage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [showHistoryModal, setShowHistoryModal] = useState<boolean>(false);
+  const [uiMode, setUiMode] = useCompositionUiMode();
 
   // 篩選出屬於當前分析功能的歷史紀錄
   const pluginHistory = history.filter((record) => record.analysisId === id);
@@ -237,10 +240,14 @@ const AnalysisDetailPage: React.FC = () => {
           {/* 自訂參數 */}
           {plugin.editComponent && (
             <div className="mt-6">
-              <h3 className="font-semibold mb-2">自訂參數</h3>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-semibold">自訂參數</h3>
+                {plugin.id === 'yuanshenyin-v2' && <CompositionUiModeToggle mode={uiMode} onChange={setUiMode} />}
+              </div>
               <plugin.editComponent
                 customParams={customParams}
                 onChange={setCustomParams}
+                uiMode={plugin.id === 'yuanshenyin-v2' ? uiMode : 'advanced'}
               />
             </div>
           )}

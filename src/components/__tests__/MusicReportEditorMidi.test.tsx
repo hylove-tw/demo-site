@@ -5,6 +5,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import MusicReportEditor from '../MusicReportEditor';
 import DualMusicReportEditor from '../DualMusicReportEditor';
 import { writeCachedScorePages } from '../../utils/musicScoreCache';
+import { COMPOSITION_UI_MODE_STORAGE_KEY } from '../../hooks/useCompositionUiMode';
 
 const mockExportMp3 = jest.fn();
 const mockExportDualMp3 = jest.fn();
@@ -57,6 +58,15 @@ describe('music result MIDI download', () => {
         mockFetchRenderedScore.mockResolvedValue(null);
         mockRenderScore.mockResolvedValue(['<svg></svg>']);
         writeCachedScorePages('task-midi', ['<svg>cached</svg>']);
+    });
+
+    it('keeps the dual report summary in simple mode and reveals editing in advanced mode', () => {
+        localStorage.setItem(COMPOSITION_UI_MODE_STORAGE_KEY, 'simple');
+        render(<DualMusicReportEditor musicXML={MINIMAL_MUSICXML} initialParams={{ title: '雙人設定' }} />);
+        expect(screen.getByText('雙人設定')).toBeInTheDocument();
+        expect(screen.queryByText('編輯設定')).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: '進階模式' }));
+        expect(screen.getByText('編輯設定')).toBeInTheDocument();
     });
 
     it('places 下載 MIDI next to the MP3 download on the single-player report', async () => {
