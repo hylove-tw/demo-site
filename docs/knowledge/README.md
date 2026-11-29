@@ -22,6 +22,7 @@ frontmatter**（`title` / `keywords` / `dateModified`），沒有 JSON-LD、
 | [`independent-beat-override-drift`](entries/independent-beat-override-drift.md) | 同一個欄位（`beat`）如果有第二個獨立的寫入入口（跳過主要決策路徑），遲早會跟綁定的其他欄位（`genre`、`accompaniment`）脫鉤；森巴顯示「流行」＋伴奏設定跨節奏殘留就是同一個根因的兩種下游表現。收斂成單一入口後，入口內每條分支是否都清乾淨舊狀態仍要逐一檢查。 |
 | [`safari-audiocontext-gesture-timing`](entries/safari-audiocontext-gesture-timing.md) | `AudioContext` 要在使用者手勢的同一個同步呼叫堆疊裡建立/`resume()`，Safari 才會真的解鎖音訊輸出；晚一個 `await` 都不算數，且失敗是靜默的（`state`/`currentTime` 照樣正常）。Chrome/Firefox 寬鬆得多，只在 Safari 才會暴露。 |
 | [`same-origin-api-base`](entries/same-origin-api-base.md) | `REACT_APP_ANALYSIS_API_BASE` / `REACT_APP_MUSIC_GEN_URL` 未設定或空白時必須是同源相對路徑（`/api/...`、`/api/music-gen`）。寫死正式站 hostname 的 build 放到別的 hostname 時，登入 cookie 不會跟著走。只設 `/` 會接成 protocol-relative 的 `//api/...`。`MUSIC_GEN_URL` 只能加一次，StemMixer 要原樣 fetch 已經接好 base 的 stem／asset URL。 |
+| [`rails-report-contract`](entries/rails-report-contract.md) | 易 Motion、珍寶炁、情香意的報告必須照 Rails 實際的回應格式寫（sentiment；treasure/perfume stage1 的 `te_score`／`te_comment`／`ea_*_timing_diagram`）。`/api/v1/analysis/ore` 不存在；stage2 需要額外量測，目前不呼叫。真實回應存在 `src/__fixtures__/rails/`，Rails 改格式時要重新擷取。 |
 
 ## 什麼時候該查這裡
 

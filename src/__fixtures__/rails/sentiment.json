@@ -1,0 +1,206 @@
+{
+  "sentimentBefore": {
+    "name": "前測",
+    "sentimentAvg": -1.042,
+    "data": [
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "R",
+        "score": 1
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      },
+      {
+        "name": "U2",
+        "score": -3
+      }
+    ]
+  },
+  "sentimentAfter": {
+    "name": "後測",
+    "sentimentAvg": 4.0,
+    "data": [
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      },
+      {
+        "name": "V2",
+        "score": 4
+      }
+    ]
+  }
+}
