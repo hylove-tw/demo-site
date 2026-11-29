@@ -285,13 +285,19 @@ describe('music result MIDI download', () => {
         const doc = new DOMParser().parseFromString(xml, 'text/xml');
         // This is parsed XML, not the rendered Testing Library DOM.
         /* eslint-disable testing-library/no-node-access */
+        const playerOneHigh = doc.querySelector('score-part[id="P1"]');
+        const playerOneMid = doc.querySelector('score-part[id="P2"]');
         const playerTwoHigh = doc.querySelector('score-part[id="P2_player"]');
         const sharedBass = doc.querySelector('score-part[id="P3"]');
 
-        expect(playerTwoHigh?.querySelector('part-name')?.textContent).toBe('長笛');
+        expect([...doc.querySelectorAll('score-part')].map(el => el.getAttribute('id')))
+            .toEqual(['P1', 'P2', 'P2_player', 'P3']);
+        expect(playerOneHigh?.querySelector('part-name')?.textContent).toBe('第一人 長笛');
+        expect(playerOneMid?.querySelector('part-name')?.textContent).toBe('第一人 小提琴');
+        expect(playerTwoHigh?.querySelector('part-name')?.textContent).toBe('第二人 長笛');
         expect(playerTwoHigh?.querySelector('midi-program')?.textContent).toBe('74');
         expect(playerTwoHigh?.querySelector('volume')?.textContent).toBe('114');
-        expect(sharedBass?.querySelector('part-name')?.textContent).toBe('貝斯');
+        expect(sharedBass?.querySelector('part-name')?.textContent).toBe('第一人 貝斯');
         expect(sharedBass?.querySelector('midi-program')?.textContent).toBe('33');
         expect(sharedBass?.querySelector('volume')?.textContent).toBe('32');
         /* eslint-enable testing-library/no-node-access */

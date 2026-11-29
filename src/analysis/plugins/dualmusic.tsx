@@ -21,8 +21,8 @@ const plugin: AnalysisPlugin = {
   group: '主要功能',
   name: '琴瑟合（舊版）',
   badge: { text: 'Legacy', color: 'badge-warning' },
-  shortDescription: '雙人腦波影音編碼，將兩人腦波轉化為六聲部心靈合奏音樂（建議使用「元神音創意平台」的雙人模式）',
-  description: '琴瑟合雙人腦波影音編碼系統，將兩人的腦波數據轉化為獨特的合奏樂譜。透過分析雙方腦波特徵，編碼生成六聲部的心靈合奏音樂（每人高、中、低三聲部），呈現兩人情感交流與默契的音樂化表現。',
+  shortDescription: '雙人腦波影音編碼，將兩人腦波轉化為主奏者三聲部＋協奏者一聲部的合奏音樂，樂譜另有鼓（建議使用「元神音創意平台」的雙人模式）',
+  description: '琴瑟合雙人腦波影音編碼系統，將兩人的腦波數據轉化為獨特的合奏樂譜。透過分析雙方腦波特徵，編碼生成主奏者高／中／低三聲部＋協奏者一聲部的合奏音樂，樂譜另有鼓，呈現兩人情感交流與默契的音樂化表現。',
   requiredFiles: [
     { verbose_name: '第一人腦波資料', name: 'first_player' },
     { verbose_name: '第二人腦波資料', name: 'second_player' },
@@ -36,9 +36,7 @@ const plugin: AnalysisPlugin = {
     { label: '第一人樂器 P1', fieldName: 'first_p1', type: 'string', defaultValue: 'flute' },
     { label: '第一人樂器 P2', fieldName: 'first_p2', type: 'string', defaultValue: 'piano' },
     { label: '第一人樂器 P3', fieldName: 'first_p3', type: 'string', defaultValue: 'cello' },
-    { label: '第二人樂器 P1', fieldName: 'second_p1', type: 'string', defaultValue: 'violin' },
-    { label: '第二人樂器 P2', fieldName: 'second_p2', type: 'string', defaultValue: 'guitar' },
-    { label: '第二人樂器 P3', fieldName: 'second_p3', type: 'string', defaultValue: 'bass' },
+    { label: '第二人（協奏）聲部', fieldName: 'second_p1', type: 'string', defaultValue: 'violin' },
   ],
   editComponent: ({ customParams, onChange }) => {
     const handleChange = (field: string, value: string | number) => {
@@ -129,13 +127,11 @@ const plugin: AnalysisPlugin = {
           </div>
         </div>
 
-        {/* 第二演奏者樂器 */}
+        {/* 第二演奏者樂器：Rails 只使用 second_player.instrument.p1（P2_player） */}
         <div>
-          <h4 className="text-sm font-medium text-secondary mb-3">第二演奏者</h4>
+          <h4 className="text-sm font-medium text-secondary mb-3">第二演奏者（協奏）</h4>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {renderInstrumentSelect('second_p1', '高音域樂器 (P1)')}
-            {renderInstrumentSelect('second_p2', '中音域樂器 (P2)')}
-            {renderInstrumentSelect('second_p3', '低音域樂器 (P3)')}
+            {renderInstrumentSelect('second_p1', '第二人（協奏）聲部')}
           </div>
         </div>
       </div>

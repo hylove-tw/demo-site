@@ -26,7 +26,7 @@ it('preserves the dual creative API payload when only playerMode is selected', a
   expect(post).toHaveBeenCalledWith('/api/v1/dualmusic', {
     title: '未命名的樂譜', bpm: 60, time_signature: '4/4', genre: 'chacha', musicType: 'emotion',
     keyCenter: 'C', keyType: 'major', recordingTime: 5, brainwaveFrequency: null, natureSound: '',
-    first_player: { instrument: { p1: 'piano', p2: 'piano', p3: 'piano' }, ...before },
-    second_player: { instrument: { p1: 'piano', p2: 'piano', p3: 'piano' }, ...after },
+    first_player: { instrument: { p1: '鋼琴', p2: '鋼琴', p3: '鋼琴' }, ...before },
+    second_player: { instrument: { p1: '鋼琴', p2: '鋼琴', p3: '鋼琴' }, ...after },
   });
 });

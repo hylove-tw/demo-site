@@ -99,7 +99,8 @@ export const SINGLE_INSTRUMENT_FIELDS: Array<[string, string]> = [
 ];
 export const DUAL_INSTRUMENT_FIELDS: Array<[string, string]> = [
     ['first_p1', '第一人 高音部'], ['first_p2', '第一人 中音部'], ['first_p3', '第一人 低音部'],
-    ['second_p1', '第二人 高音部'], ['second_p2', '第二人 中音部'], ['second_p3', '第二人 低音部'],
+    // Rails dualmusic only uses second_player.instrument.p1 (P2_player).
+    ['second_p1', '第二人（協奏）聲部'],
 ];
 
 /** Sentinel genre id meaning "no genre — melody and rhythm are picked by hand". */
@@ -730,7 +731,7 @@ export const CompositionParamsForm: React.FC<CompositionParamsFormProps> = ({
                             <p className="mt-1.5 text-xs text-base-content/60">
                                 {playerMode === 'single'
                                     ? '單人模式：上傳前測與後測腦波資料，生成三聲部樂譜'
-                                    : '雙人模式：上傳兩人腦波資料，生成六聲部合奏樂譜'}
+                                    : '雙人模式：上傳兩人腦波資料，生成主奏者高／中／低三聲部＋協奏者一聲部，樂譜另有鼓'}
                             </p>
                         </div>
                     </Section>
@@ -750,7 +751,7 @@ export const CompositionParamsForm: React.FC<CompositionParamsFormProps> = ({
                         <p className="mt-1.5 text-xs text-base-content/60">
                             {playerMode === 'single'
                                 ? '單人模式：上傳前測與後測腦波資料，生成三聲部樂譜'
-                                : '雙人模式：上傳兩人腦波資料，生成六聲部合奏樂譜'}
+                                : '雙人模式：上傳兩人腦波資料，生成主奏者高／中／低三聲部＋協奏者一聲部，樂譜另有鼓'}
                         </p>
                     </div>
                 )}

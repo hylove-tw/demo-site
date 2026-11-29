@@ -55,3 +55,30 @@ export function resolveDualPartAssignments(partIds: string[]): DualPartAssignmen
         (assignment): assignment is DualPartAssignment => assignment !== undefined
     );
 }
+
+/** Rails / music-gen part ids that belong to the first (main) player. */
+const FIRST_PLAYER_PART_IDS = new Set(['P1', 'P2', 'P3', 'accomp_mid', 'accomp_low']);
+/** Rails id for the second player's single accompanist voice. */
+const SECOND_PLAYER_PART_IDS = new Set(['P2_player']);
+
+/** Person label for a known dual-mode part id. Unknown ids (e.g. drums) return null. */
+export function dualPlayerLabelForPartId(partId: string | null | undefined): '第一人' | '第二人' | null {
+    if (!partId) return null;
+    if (SECOND_PLAYER_PART_IDS.has(partId)) return '第二人';
+    if (FIRST_PLAYER_PART_IDS.has(partId)) return '第一人';
+    return null;
+}
+
+/**
+ * Prefix a display part-name with 第一人 / 第二人. Does not change part ids.
+ * Idempotent if the name is already prefixed. Unknown ids are left as-is.
+ */
+export function prefixDualPartName(partId: string | null | undefined, instrumentName: string): string {
+    const player = dualPlayerLabelForPartId(partId);
+    const name = instrumentName.trim();
+    if (!player || !name) return name;
+    if (name === player || name.startsWith(`${player} `) || name.startsWith(`${player}·`) || name.startsWith(`${player} ・`) || name.startsWith(`${player} ·`)) {
+        return name;
+    }
+    return `${player} ${name}`;
+}
