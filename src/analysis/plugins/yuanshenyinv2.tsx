@@ -16,12 +16,14 @@ import bannerIllustration from '../../assets/banners/yuanshenyin-banner-illustra
 const EditComponent: React.FC<{
   customParams: Record<string, any>;
   onChange: (newParams: Record<string, any>) => void;
-}> = ({ customParams, onChange }) => (
+  uiMode?: 'simple' | 'advanced';
+}> = ({ customParams, onChange, uiMode }) => (
   <CompositionParamsForm
     value={customParams}
     onChange={onChange}
     variant="full"
     showPlayerMode
+    uiMode={uiMode}
     instrumentFields={
       (customParams.playerMode ?? 'single') === 'dual'
         ? DUAL_INSTRUMENT_FIELDS

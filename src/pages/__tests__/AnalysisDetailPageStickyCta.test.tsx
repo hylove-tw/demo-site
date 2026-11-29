@@ -6,6 +6,7 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '../../analysis/plugins/yuanshenyinv2';
 import AnalysisDetailPage from '../AnalysisDetailPage';
+import { COMPOSITION_UI_MODE_STORAGE_KEY } from '../../hooks/useCompositionUiMode';
 
 // react-router-dom v7 does not resolve under this Jest setup (App.test.tsx
 // fails on main for the same reason), so stand in for the three pieces the
@@ -29,6 +30,7 @@ jest.mock('../../config/analysisMethods', () => ({
 jest.mock('../../components/FileGroupSelector', () => () => <div>檔案選擇</div>);
 
 describe('AnalysisDetailPage sticky 開始分析 bar', () => {
+    beforeEach(() => localStorage.removeItem(COMPOSITION_UI_MODE_STORAGE_KEY));
     it('shows a live parameter summary next to a single 開始分析 button', () => {
         render(<AnalysisDetailPage />);
         const buttons = screen.getAllByRole('button', { name: '開始分析' });
@@ -48,8 +50,17 @@ describe('AnalysisDetailPage sticky 開始分析 bar', () => {
         expect(bar).toContainElement(summary);
         expect(summary).toHaveTextContent('尚未選擇曲風');
 
+        fireEvent.click(screen.getByRole('button', { name: '進階模式' }));
         fireEvent.click(screen.getAllByText('華爾滋')[0].closest('button')!);
         expect(summary).toHaveTextContent('華爾滋 · 95 BPM · C 大調 · 單人 · 情緒');
+    });
+
+    it('defaults to simple mode with player mode and no genre controls', () => {
+        render(<AnalysisDetailPage />);
+        expect(screen.getByText('演奏模式')).toBeInTheDocument();
+        expect(screen.queryByText('華爾滋')).not.toBeInTheDocument();
+        expect(screen.getByTestId('params-summary')).toHaveTextContent('尚未選擇曲風');
+        expect(screen.getAllByRole('button', { name: '開始分析' })).toHaveLength(1);
     });
 
     it('runs the existing handleAnalyze (its file check fires) when tapped', () => {

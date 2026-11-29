@@ -9,6 +9,7 @@
 // StemMixer never mounts — this test only exercises the settings panel.
 import { render, screen, fireEvent } from '@testing-library/react';
 import MusicReportEditor from '../MusicReportEditor';
+import { COMPOSITION_UI_MODE_STORAGE_KEY } from '../../hooks/useCompositionUiMode';
 
 jest.mock('../../hooks/useMusicGenPresets', () => ({
     useMusicGenPresets: () => new Map(),
@@ -40,7 +41,17 @@ jest.mock('../../hooks/useVoicePacks', () => ({
 
 const MINIMAL_MUSICXML = '<?xml version="1.0"?><score-partwise></score-partwise>';
 
+beforeEach(() => localStorage.setItem(COMPOSITION_UI_MODE_STORAGE_KEY, 'advanced'));
+
 describe('MusicReportEditor accompaniment reset', () => {
+    it('hides editing in simple mode and exposes it after switching to advanced', () => {
+        localStorage.setItem(COMPOSITION_UI_MODE_STORAGE_KEY, 'simple');
+        render(<MusicReportEditor musicXML={MINIMAL_MUSICXML} initialParams={{ title: '設定' }} />);
+        expect(screen.queryByText('編輯設定')).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: '進階模式' }));
+        expect(screen.getByText('編輯設定')).toBeInTheDocument();
+    });
+
     it('resets accompaniment to the default when the rhythm changes', () => {
         render(
             <MusicReportEditor

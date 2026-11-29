@@ -11,6 +11,8 @@ import { transposeMusicXML } from '../utils/musicXmlTranspose';
 import { KEY_CENTERS, MELODY_PATTERNS, GENRES, BRAINWAVE_FREQUENCIES, NATURE_SOUNDS, timeSignatureForMelody } from '../config/musicCreativeConstants';
 import { CompositionParamsForm, DUAL_INSTRUMENT_FIELDS } from './CompositionParamsForm';
 import MidiDownloadButton from './MidiDownloadButton';
+import { useCompositionUiMode } from '../hooks/useCompositionUiMode';
+import CompositionUiModeToggle from './CompositionUiModeToggle';
 
 // 可選樂器列表與 MIDI program number 對照 (General MIDI)
 const INSTRUMENTS = [
@@ -335,6 +337,7 @@ const DualMusicReportEditor: React.FC<DualMusicReportEditorProps> = ({
     brainData,
     cacheKey,
 }) => {
+    const [uiMode, setUiMode] = useCompositionUiMode();
     // 當前生效的參數
     const [appliedParams, setAppliedParams] = useState<DualMusicReportParams>(initialParams);
     // 編輯中的參數
@@ -568,6 +571,10 @@ const DualMusicReportEditor: React.FC<DualMusicReportEditorProps> = ({
         setIsEditing(true);
     }, [appliedParams]);
 
+    useEffect(() => {
+        if (uiMode === 'simple' && isEditing) handleCancel();
+    }, [uiMode, isEditing, handleCancel]);
+
 
     return (
         <div className="p-4">
@@ -576,9 +583,11 @@ const DualMusicReportEditor: React.FC<DualMusicReportEditorProps> = ({
             )}
             {/* 設定資訊區塊 */}
             <div className="mb-6 p-4 bg-base-200 rounded-lg">
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <h3 className="font-semibold">生成設定</h3>
-                    {!isEditing && (
+                    <div className="flex items-center gap-2">
+                    <CompositionUiModeToggle mode={uiMode} onChange={setUiMode} />
+                    {uiMode === 'advanced' && !isEditing && (
                         <button
                             onClick={handleStartEdit}
                             className="btn btn-ghost btn-sm gap-1"
@@ -589,9 +598,10 @@ const DualMusicReportEditor: React.FC<DualMusicReportEditorProps> = ({
                             編輯設定
                         </button>
                     )}
+                    </div>
                 </div>
 
-                {isEditing ? (
+                {uiMode === 'advanced' && isEditing ? (
                     /* 編輯模式 */
                     <div className="space-y-4">
                         {/* 作曲參數：與分析前使用同一個元件，確保兩邊提供一樣的選項

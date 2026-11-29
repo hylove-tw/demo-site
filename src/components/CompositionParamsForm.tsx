@@ -25,6 +25,7 @@
 // report and has its own 套用 button) but shares every other control.
 
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { CompositionUiMode } from '../hooks/useCompositionUiMode';
 import {
     Check, ChevronRight, Disc3, FileMusic, Gauge, Info, ListMusic, LoaderCircle,
     Minus, Music2, Music3, Music4, Piano, Play, Plus, SlidersHorizontal, Square, X,
@@ -120,6 +121,7 @@ export interface CompositionParamsFormProps {
     basicTabExtra?: React.ReactNode;
     /** Extra content appended to the end of the 音樂設定 tab. */
     musicTabExtra?: React.ReactNode;
+    uiMode?: CompositionUiMode;
 }
 
 /**
@@ -465,6 +467,7 @@ export const CompositionParamsForm: React.FC<CompositionParamsFormProps> = ({
     showVoicePack = true,
     basicTabExtra,
     musicTabExtra,
+    uiMode = 'advanced',
 }) => {
     const compact = variant === 'compact';
     const set = (field: string, v: any) => onChange({ ...value, [field]: v });
@@ -714,6 +717,27 @@ export const CompositionParamsForm: React.FC<CompositionParamsFormProps> = ({
     ) : null;
 
     const hasInstruments = !!instrumentFields && instrumentFields.length > 0;
+
+    if (uiMode === 'simple') {
+        return (
+            <div className="space-y-3" data-testid="composition-params-form">
+                {showPlayerMode && (
+                    <Section compact={compact} label="演奏設定">
+                        <div>
+                            <FieldLabel>演奏模式</FieldLabel>
+                            <Segmented label="演奏模式" value={playerMode} onSelect={(v) => set('playerMode', v)}
+                                options={[{ value: 'single', label: '單人模式' }, { value: 'dual', label: '雙人模式（琴瑟合）' }]} />
+                            <p className="mt-1.5 text-xs text-base-content/60">
+                                {playerMode === 'single'
+                                    ? '單人模式：上傳前測與後測腦波資料，生成三聲部樂譜'
+                                    : '雙人模式：上傳兩人腦波資料，生成六聲部合奏樂譜'}
+                            </p>
+                        </div>
+                    </Section>
+                )}
+            </div>
+        );
+    }
 
     return (
         <div className={compact ? 'space-y-3' : 'space-y-3'} data-testid="composition-params-form">

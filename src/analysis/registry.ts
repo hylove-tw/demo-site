@@ -45,6 +45,7 @@ export interface AnalysisPlugin {
   editComponent?: React.FC<{
     customParams: Record<string, any>;
     onChange: (newParams: Record<string, any>) => void;
+    uiMode?: 'simple' | 'advanced';
   }>;
   /**
    * One-line recap of the current customParams, shown in the sticky bar next
